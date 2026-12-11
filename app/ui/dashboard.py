@@ -1,7 +1,6 @@
 import html
 import json
 import os
-import time
 import requests
 import streamlit as st
 
@@ -52,13 +51,474 @@ demo_repo/tests/test_billing.py::test_apply_unknown_discount_code FAILED
 _______________________ test_apply_unknown_discount_code _______________________
 demo_repo/tests/test_billing.py:13: in test_apply_unknown_discount_code
     assert apply_discount(100.0, "EXPIRED99") == 100.0
-demo_repo/billing.py:18: in apply_discount
-    rate = DISCOUNT_TABLE[discount_code.upper()]
+demo_repo/billing.py:31: in apply_discount
+    rate = DISCOUNT_RATES[code]
 E   KeyError: 'EXPIRED99'""",
     },
 }
 
+st.set_page_config(
+    page_title="HealCI · Autonomous CI/CD Remediation",
+    page_icon="⚡",
+    layout="wide",
+    initial_sidebar_state="collapsed",
+)
+
+# ---------------------------------------------------------------------------
+# Startup-Grade Design System (#0B0F17 / #131A26 / #F1F5F9 / #8B5CF6 / #06B6D4)
+# ---------------------------------------------------------------------------
+st.markdown(
+    """
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+    --bg: #0B0F17;
+    --surface: #131A26;
+    --surface-hover: #182131;
+    --surface-soft: rgba(19, 26, 38, 0.72);
+    --border: rgba(148, 163, 184, 0.14);
+    --border-strong: rgba(139, 92, 246, 0.35);
+    --text: #F1F5F9;
+    --text-secondary: #CBD5E1;
+    --muted: #F1F5F9;
+    --violet: #8B5CF6;
+    --violet-glow: rgba(139, 92, 246, 0.18);
+    --cyan: #06B6D4;
+    --cyan-glow: rgba(6, 182, 212, 0.16);
+    --emerald: #10B981;
+    --amber: #F59E0B;
+    --rose: #F43F5E;
+}
+
+/* Base App Shell */
+html, body, [class*="css"], .stApp {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    background-color: var(--bg) !important;
+    color: var(--text) !important;
+}
+
+.stApp {
+    background-image:
+        radial-gradient(900px 420px at 12% -6%, rgba(139, 92, 246, 0.14), transparent 60%),
+        radial-gradient(750px 380px at 88% -4%, rgba(6, 182, 212, 0.12), transparent 60%);
+    background-attachment: fixed;
+}
+
+/* Hide Streamlit Chrome */
+#MainMenu, footer, header[data-testid="stHeader"] {
+    visibility: hidden;
+    height: 0;
+}
+
+.block-container {
+    max-width: 1380px !important;
+    padding-top: 1.4rem !important;
+    padding-bottom: 3rem !important;
+}
+
+/* Global Text Contrast Fixes */
+p, span, label, div[data-testid="stMarkdownContainer"] p,
+div[data-testid="stWidgetLabel"] label,
+div[data-testid="stWidgetLabel"] p,
+div[data-testid="stRadio"] label,
+div[data-testid="stRadio"] label p,
+div[data-testid="stCheckbox"] label,
+div[data-testid="stCheckbox"] label p,
+div[data-testid="stCaptionContainer"] p {
+    color: var(--text) !important;
+}
+
+/* Inputs, Textareas, Selectboxes */
+.stTextInput input,
+.stTextArea textarea,
+div[data-baseweb="input"] input,
+div[data-baseweb="textarea"] textarea,
+div[data-baseweb="select"] > div {
+    background-color: #0E1420 !important;
+    color: var(--text) !important;
+    -webkit-text-fill-color: var(--text) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 10px !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 0.85rem !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stTextInput input:focus,
+.stTextArea textarea:focus,
+div[data-baseweb="select"] > div:focus-within {
+    border-color: var(--violet) !important;
+    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2) !important;
+}
+
+.stTextInput input::placeholder,
+.stTextArea textarea::placeholder {
+    color: var(--muted) !important;
+    -webkit-text-fill-color: var(--muted) !important;
+}
+
+div[data-baseweb="select"] span,
+div[data-baseweb="select"] svg {
+    color: var(--text) !important;
+    fill: var(--text) !important;
+}
+
+/* Dropdown Popover Menu */
+ul[data-baseweb="menu"] {
+    background-color: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+}
+ul[data-baseweb="menu"] li {
+    color: var(--text) !important;
+}
+ul[data-baseweb="menu"] li:hover {
+    background-color: var(--surface-hover) !important;
+}
+
+/* Buttons */
+.stButton > button {
+    border-radius: 10px !important;
+    font-weight: 600 !important;
+    font-size: 0.88rem !important;
+    padding: 0.58rem 1.15rem !important;
+    border: 1px solid var(--border) !important;
+    background-color: var(--surface) !important;
+    color: var(--text) !important;
+    transition: all 0.2s ease !important;
+}
+.stButton > button:hover {
+    border-color: var(--cyan) !important;
+    background-color: var(--surface-hover) !important;
+    transform: translateY(-1px);
+}
+.stButton > button[kind="primary"] {
+    background: linear-gradient(135deg, #8B5CF6 0%, #06B6D4 100%) !important;
+    border: none !important;
+    color: #FFFFFF !important;
+    box-shadow: 0 8px 24px -6px rgba(139, 92, 246, 0.5) !important;
+}
+.stButton > button[kind="primary"]:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 12px 28px -6px rgba(6, 182, 212, 0.45) !important;
+}
+
+/* Tabs — High Contrast Override */
+div[data-testid="stTabs"] {
+    margin-top: 0.5rem;
+}
+div[data-testid="stTabs"] [role="tablist"] {
+    gap: 0.45rem;
+    border-bottom: 1px solid var(--border) !important;
+    padding-bottom: 0.35rem;
+}
+button[role="tab"],
+button[data-baseweb="tab"],
+div[data-testid="stTabs"] button {
+    background-color: transparent !important;
+    border-radius: 8px !important;
+    padding: 0.45rem 0.95rem !important;
+    border: 1px solid transparent !important;
+    opacity: 1 !important;
+}
+button[role="tab"] *,
+button[data-baseweb="tab"] *,
+div[data-testid="stTabs"] button * {
+    color: var(--muted) !important;
+    font-weight: 500 !important;
+    font-size: 0.9rem !important;
+}
+button[role="tab"]:hover *,
+button[data-baseweb="tab"]:hover * {
+    color: var(--text) !important;
+}
+button[role="tab"][aria-selected="true"],
+button[data-baseweb="tab"][aria-selected="true"] {
+    background: linear-gradient(135deg, rgba(139, 92, 246, 0.16), rgba(6, 182, 212, 0.12)) !important;
+    border: 1px solid rgba(139, 92, 246, 0.4) !important;
+}
+button[role="tab"][aria-selected="true"] *,
+button[data-baseweb="tab"][aria-selected="true"] * {
+    color: var(--text) !important;
+    font-weight: 600 !important;
+}
+div[data-baseweb="tab-highlight"] {
+    display: none !important;
+}
+
+/* Expanders */
+div[data-testid="stExpander"] {
+    background-color: var(--surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 12px !important;
+}
+div[data-testid="stExpander"] summary,
+div[data-testid="stExpander"] summary * {
+    color: var(--text) !important;
+}
+
+/* Top Navbar */
+.nav-shell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.9rem 1.25rem;
+    background: rgba(19, 26, 38, 0.82);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 12px 32px -16px rgba(0, 0, 0, 0.65);
+}
+.brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+.brand-logo {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, #8B5CF6 0%, #06B6D4 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.95rem;
+    color: #FFFFFF;
+    letter-spacing: -0.02em;
+    box-shadow: 0 6px 18px rgba(139, 92, 246, 0.35);
+}
+.brand-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+.brand-sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+}
+.nav-pills {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+}
+.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.36rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    background: #0E1420;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+}
+.pill-cyan {
+    border-color: rgba(6, 182, 212, 0.35);
+    background: rgba(6, 182, 212, 0.1);
+    color: #67E8F9;
+}
+.pill-violet {
+    border-color: rgba(139, 92, 246, 0.35);
+    background: rgba(139, 92, 246, 0.12);
+    color: #DDD6FE;
+}
+.pill-ok {
+    border-color: rgba(16, 185, 129, 0.35);
+    background: rgba(16, 185, 129, 0.1);
+    color: #6EE7B7;
+}
+.pill-err {
+    border-color: rgba(244, 63, 94, 0.35);
+    background: rgba(244, 63, 94, 0.12);
+    color: #FDA4AF;
+}
+.dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    display: inline-block;
+}
+.dot-ok { background: #10B981; box-shadow: 0 0 8px #10B981; }
+.dot-err { background: #F43F5E; box-shadow: 0 0 8px #F43F5E; }
+
+/* Pipeline Stepper */
+.stepper-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.25rem;
+}
+.stepper-row {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+.step-item {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.55rem 0.7rem;
+    border-radius: 11px;
+    background: #0E1420;
+    border: 1px solid var(--border);
+}
+.step-item.running {
+    border-color: rgba(6, 182, 212, 0.55);
+    background: rgba(6, 182, 212, 0.08);
+    box-shadow: 0 0 18px -6px rgba(6, 182, 212, 0.45);
+}
+.step-item.passed {
+    border-color: rgba(16, 185, 129, 0.4);
+    background: rgba(16, 185, 129, 0.07);
+}
+.step-item.failed {
+    border-color: rgba(244, 63, 94, 0.45);
+    background: rgba(244, 63, 94, 0.08);
+}
+.step-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.74rem;
+    font-weight: 700;
+    flex-shrink: 0;
+    background: rgba(148, 163, 184, 0.14);
+    color: var(--muted);
+}
+.step-item.running .step-badge { background: var(--cyan); color: #06121A; }
+.step-item.passed .step-badge { background: var(--emerald); color: #052016; }
+.step-item.failed .step-badge { background: var(--rose); color: #FFFFFF; }
+.step-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Section Cards */
+.panel-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.15rem 1.25rem;
+    margin-bottom: 1rem;
+}
+.panel-kicker {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--cyan);
+    margin-bottom: 0.25rem;
+}
+.panel-title {
+    font-size: 1.02rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 0.35rem;
+}
+.panel-desc {
+    font-size: 0.84rem;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+/* Trace Feed */
+.trace-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.7rem;
+    padding: 0.62rem 0.8rem;
+    border-radius: 10px;
+    background: #0E1420;
+    border: 1px solid var(--border);
+    margin-bottom: 0.45rem;
+    font-size: 0.83rem;
+}
+.trace-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.15rem 0.48rem;
+    border-radius: 6px;
+    background: rgba(139, 92, 246, 0.16);
+    color: #DDD6FE;
+    flex-shrink: 0;
+}
+.trace-msg { color: var(--text-secondary); line-height: 1.45; }
+
+/* Metrics Strip */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+.kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 0.85rem 1rem;
+}
+.kpi-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+}
+.kpi-val {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text);
+    margin-top: 0.2rem;
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* Diff Viewer */
+.diff-box {
+    background: #090D14;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    line-height: 1.55;
+    overflow-x: auto;
+}
+.diff-line { white-space: pre; padding: 1px 6px; border-radius: 4px; }
+.diff-add { background: rgba(16, 185, 129, 0.14); color: #6EE7B7; }
+.diff-del { background: rgba(244, 63, 94, 0.14); color: #FDA4AF; }
+.diff-hunk { color: #67E8F9; font-weight: 600; margin-top: 4px; }
+.diff-ctx { color: #94A3B8; }
+
+@media (max-width: 1024px) {
+    .stepper-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .kpi-grid { grid-template-columns: 1fr; }
+}
+</style>
+""",
+    unsafe_allow_html=True,
+)
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
 PIPELINE_STAGES = [
+    ("clone_repo", "Clone Repo"),
     ("parse_log", "Parse Log"),
     ("locate_code", "Locate Code"),
     ("check_memory", "Memory"),
@@ -68,566 +528,388 @@ PIPELINE_STAGES = [
 ]
 
 
-def extract_detail(resp: requests.Response) -> str:
+def fetch_health() -> bool:
     try:
-        detail = resp.json().get("detail", resp.text)
-    except ValueError:
-        detail = resp.text
-    return str(detail)
-
-
-def check_backend_health() -> bool:
-    try:
-        r = requests.get(f"{API_BASE}/health", timeout=2)
-        return r.ok
+        r = requests.get(f"{API_BASE}/health", timeout=3)
+        return r.status_code == 200
     except Exception:
         return False
 
 
-def fetch_memory_items() -> list:
+def fetch_memory() -> list:
     try:
-        r = requests.get(f"{API_BASE}/memory", timeout=3)
-        return r.json().get("incidents", []) if r.ok else []
+        r = requests.get(f"{API_BASE}/memory", timeout=4)
+        if r.status_code == 200:
+            return r.json().get("incidents", [])
     except Exception:
-        return []
+        pass
+    return []
 
 
-def render_pipeline_stepper(statuses: dict) -> str:
-    nodes_html = []
-    for idx, (key, label) in enumerate(PIPELINE_STAGES):
-        state = statuses.get(key, "pending")
-        if state == "passed":
-            dot, cls = "✓", "stage-passed"
-        elif state == "memory":
-            dot, cls = "⚡", "stage-memory"
-        elif state == "skipped":
-            dot, cls = "–", "stage-skipped"
-        elif state == "failed":
-            dot, cls = "✕", "stage-failed"
-        elif state == "running":
-            dot, cls = "●", "stage-running"
-        else:
-            dot, cls = str(idx + 1), "stage-pending"
-
-        nodes_html.append(
-            f'<div class="stage-node {cls}">'
-            f'  <span class="stage-dot">{dot}</span>'
-            f'  <span class="stage-label">{html.escape(label)}</span>'
+def render_stepper(step_statuses: dict) -> str:
+    items_html = []
+    for idx, (key, label) in enumerate(PIPELINE_STAGES, start=1):
+        status = step_statuses.get(key, "pending")
+        icon = str(idx)
+        if status == "passed":
+            icon = "✓"
+        elif status == "failed":
+            icon = "✕"
+        elif status == "running":
+            icon = "●"
+        items_html.append(
+            f'<div class="step-item {status}">'
+            f'<div class="step-badge">{icon}</div>'
+            f'<div class="step-label">{html.escape(label)}</div>'
             f"</div>"
         )
-        if idx < len(PIPELINE_STAGES) - 1:
-            nodes_html.append('<div class="stage-connector"></div>')
-
-    return f'<div class="pipeline-bar">{"".join(nodes_html)}</div>'
+    return f'<div class="stepper-card"><div class="stepper-row">{"".join(items_html)}</div></div>'
 
 
-def render_github_diff(diff_text: str, filename: str) -> str:
+def render_diff_html(diff_text: str) -> str:
     if not diff_text.strip():
-        return '<div class="empty-card">No diff generated.</div>'
-
-    lines_html = []
+        return '<div class="diff-box"><span class="diff-ctx">No diff generated.</span></div>'
+    lines = []
     for raw in diff_text.splitlines():
-        esc = html.escape(raw) or " "
-        if raw.startswith("+++") or raw.startswith("---"):
-            cls = "diff-meta"
-        elif raw.startswith("@@"):
-            cls = "diff-hunk"
-        elif raw.startswith("+"):
+        esc = html.escape(raw)
+        if raw.startswith("+") and not raw.startswith("+++"):
             cls = "diff-add"
-        elif raw.startswith("-"):
+        elif raw.startswith("-") and not raw.startswith("---"):
             cls = "diff-del"
+        elif raw.startswith("@@") or raw.startswith("+++") or raw.startswith("---"):
+            cls = "diff-hunk"
         else:
             cls = "diff-ctx"
-        lines_html.append(f'<div class="diff-line {cls}">{esc}</div>')
-
-    return (
-        f'<div class="diff-shell">'
-        f'  <div class="diff-header">'
-        f'    <span class="diff-file">{html.escape(filename)}</span>'
-        f'    <span class="diff-badge">Unified Diff</span>'
-        f"  </div>"
-        f'  <div class="diff-body">{"".join(lines_html)}</div>'
-        f"</div>"
-    )
+        lines.append(f'<div class="diff-line {cls}">{esc or " "}</div>')
+    return f'<div class="diff-box">{"".join(lines)}</div>'
 
 
-def inject_product_css() -> None:
-    st.markdown(
-        """
-        <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
-
-        :root {
-            --bg-app: #0B0F17;
-            --bg-surface: #111827;
-            --bg-elevated: #161F30;
-            --border-subtle: #1F2937;
-            --border-strong: #334155;
-            --text-primary: #F8FAFC;
-            --text-muted: #94A3B8;
-            --accent: ;
-            --accent-hover: #4F46E5;
-            --green: #10B981;
-            --red: #EF4444;
-            --amber: #F59E0B;
-        }
-
-        /* Hide default Streamlit chrome */
-        #MainMenu, footer, header[data-testid="stHeader"] { visibility: hidden; height: 0; }
-        .stApp {
-            background-color: var(--bg-app);
-            color: var(--text-primary);
-            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-        }
-        .block-container {
-            padding-top: 1.25rem !important;
-            padding-bottom: 2.5rem !important;
-            max-width: 1360px !important;
-        }
-
-        /* Top App Bar */
-        .topbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0.85rem 1.25rem;
-            background: var(--bg-surface);
-            border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            margin-bottom: 1.1rem;
-        }
-        .brand-group { display: flex; align-items: center; gap: 0.75rem; }
-        .brand-logo {
-            width: 34px; height: 34px; border-radius: 8px;
-            background: linear-gradient(135deg, #6366F1 0%, #3B82F6 100%);
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 700; font-size: 0.95rem; color: #fff;
-            letter-spacing: -0.02em;
-        }
-        .brand-title { font-size: 1.05rem; font-weight: 700; color: var(--text-primary); line-height: 1.15; }
-        .brand-sub { font-size: 0.78rem; color: var(--text-muted); }
-        .topbar-right { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
-        .pill {
-            display: inline-flex; align-items: center; gap: 0.4rem;
-            padding: 0.28rem 0.7rem; border-radius: 999px;
-            font-size: 0.76rem; font-weight: 500;
-            background: var(--bg-elevated); border: 1px solid var(--border-subtle);
-            color: var(--text-muted);
-        }
-        .pill-online { color: #34D399; border-color: rgba(16,185,129,0.35); background: rgba(16,185,129,0.08); }
-        .pill-offline { color: #F87171; border-color: rgba(239,68,68,0.35); background: rgba(239,68,68,0.08); }
-        .pill-mem { color: #FBBF24; border-color: rgba(245,158,11,0.35); background: rgba(245,158,11,0.08); }
-
-        /* Horizontal Pipeline Stepper */
-        .pipeline-bar {
-            display: flex; align-items: center; justify-content: space-between;
-            background: var(--bg-surface); border: 1px solid var(--border-subtle);
-            border-radius: 12px; padding: 0.85rem 1.25rem; margin: 0.75rem 0 1.15rem 0;
-            overflow-x: auto; gap: 0.35rem;
-        }
-        .stage-node { display: flex; align-items: center; gap: 0.5rem; white-space: nowrap; }
-        .stage-dot {
-            width: 24px; height: 24px; border-radius: 999px;
-            display: inline-flex; align-items: center; justify-content: center;
-            font-size: 0.72rem; font-weight: 700;
-        }
-        .stage-label { font-size: 0.82rem; font-weight: 500; }
-        .stage-connector { flex: 1; height: 1px; min-width: 22px; background: var(--border-strong); }
-
-        .stage-pending .stage-dot { background: #1E293B; color: #64748B; border: 1px solid #334155; }
-        .stage-pending .stage-label { color: #64748B; }
-        .stage-running .stage-dot { background: rgba(99,102,241,0.2); color: #818CF8; border: 1px solid #6366F1; }
-        .stage-running .stage-label { color: #E0E7FF; }
-        .stage-passed .stage-dot { background: rgba(16,185,129,0.18); color: #34D399; border: 1px solid #10B981; }
-        .stage-passed .stage-label { color: #E2E8F0; }
-        .stage-memory .stage-dot { background: rgba(245,158,11,0.18); color: #FBBF24; border: 1px solid #F59E0B; }
-        .stage-memory .stage-label { color: #FDE68A; }
-        .stage-skipped .stage-dot { background: #1E293B; color: #94A3B8; border: 1px dashed #475569; }
-        .stage-skipped .stage-label { color: #94A3B8; }
-        .stage-failed .stage-dot { background: rgba(239,68,68,0.18); color: #F87171; border: 1px solid #EF4444; }
-        .stage-failed .stage-label { color: #FCA5A5; }
-
-        /* KPI Cards */
-        .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.85rem; margin-bottom: 1.15rem; }
-        .kpi-card {
-            background: var(--bg-surface); border: 1px solid var(--border-subtle);
-            border-radius: 10px; padding: 0.9rem 1.05rem;
-        }
-        .kpi-label { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 0.35rem; }
-        .kpi-value { font-size: 1.25rem; font-weight: 700; color: var(--text-primary); }
-        .kpi-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 0.2rem; }
-        .kpi-green { color: #34D399; }
-        .kpi-red { color: #F87171; }
-        .kpi-amber { color: #FBBF24; }
-
-        /* Cards & Root Cause */
-        .surface-card {
-            background: var(--bg-surface); border: 1px solid var(--border-subtle);
-            border-radius: 12px; padding: 1.05rem 1.2rem; margin-bottom: 0.9rem;
-        }
-        .card-eyebrow {
-            font-size: 0.72rem; font-weight: 600; text-transform: uppercase;
-            letter-spacing: 0.06em; color: #818CF8; margin-bottom: 0.4rem;
-        }
-        .card-body { font-size: 0.92rem; color: #E2E8F0; line-height: 1.55; }
-
-        /* GitHub-style Diff Viewer */
-        .diff-shell {
-            background: #0D1117; border: 1px solid var(--border-strong);
-            border-radius: 10px; overflow: hidden; margin-bottom: 1rem;
-        }
-        .diff-header {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 0.55rem 0.95rem; background: #161B22;
-            border-bottom: 1px solid var(--border-subtle);
-        }
-        .diff-file { font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: #E2E8F0; font-weight: 500; }
-        .diff-badge {
-            font-size: 0.7rem; color: #94A3B8; background: #1E293B;
-            padding: 0.15rem 0.5rem; border-radius: 6px;
-        }
-        .diff-body {
-            font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;
-            line-height: 1.55; padding: 0.5rem 0; overflow-x: auto;
-        }
-        .diff-line { padding: 0.06rem 0.95rem; white-space: pre; }
-        .diff-add { background: rgba(16, 185, 129, 0.14); color: #A7F3D0; }
-        .diff-del { background: rgba(239, 68, 68, 0.15); color: #FECACA; }
-        .diff-hunk { background: rgba(99, 102, 241, 0.14); color: #A5B4FC; }
-        .diff-meta { color: #64748B; }
-        .diff-ctx { color: #CBD5E1; }
-
-        /* Memory Table Cards */
-        .mem-row {
-            display: flex; justify-content: space-between; align-items: flex-start;
-            gap: 1rem; padding: 0.85rem 1rem;
-            background: var(--bg-surface); border: 1px solid var(--border-subtle);
-            border-radius: 10px; margin-bottom: 0.6rem;
-        }
-        .mem-title { font-family: 'JetBrains Mono', monospace; font-size: 0.84rem; color: #F8FAFC; font-weight: 600; }
-        .mem-cause { font-size: 0.84rem; color: var(--text-muted); margin-top: 0.25rem; }
-        .mem-badge {
-            font-size: 0.74rem; font-weight: 600; color: #FBBF24;
-            background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.3);
-            padding: 0.2rem 0.6rem; border-radius: 999px; white-space: nowrap;
-        }
-
-        /* Streamlit native widget polish */
-        div[data-testid="stTextArea"] textarea {
-            font-family: 'JetBrains Mono', monospace !important;
-            font-size: 0.8rem !important;
-            background-color: #0D1117 !important;
-            color: #E2E8F0 !important;
-            border: 1px solid #1F2937 !important;
-            border-radius: 10px !important;
-        }
-        div.stButton > button[kind="primary"] {
-            background: linear-gradient(135deg, #6366F1 0%, #4F46E5 100%) !important;
-            border: 1px solid rgba(255,255,255,0.12) !important;
-            border-radius: 8px !important;
-            font-weight: 600 !important;
-            padding: 0.55rem 1rem !important;
-        }
-        div[data-testid="stTabs"] button {
-            font-weight: 600 !important;
-            color: #94A3B8 !important;
-        }
-        div[data-testid="stTabs"] button[aria-selected="true"] {
-            color: #F8FAFC !important;
-        }
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
+def render_trace_html(steps: list) -> str:
+    if not steps:
+        return (
+            '<div class="panel-card">'
+            '<div class="panel-kicker">Execution Stream</div>'
+            '<div class="panel-title">Waiting for incident trigger</div>'
+            '<div class="panel-desc">Select a preset or paste a live GitHub repository URL on the left, then launch autonomous triage.</div>'
+            "</div>"
+        )
+    rows = []
+    for s in steps:
+        name = html.escape(str(s.get("step_name", "step")))
+        summary = html.escape(str(s.get("summary", "")))
+        rows.append(
+            f'<div class="trace-row">'
+            f'<span class="trace-tag">{name}</span>'
+            f'<span class="trace-msg">{summary}</span>'
+            f"</div>"
+        )
+    return "".join(rows)
 
 
-# --- Page Config & CSS ---
-st.set_page_config(page_title="HealCI · Autonomous CI/CD Remediation", page_icon="⚡", layout="wide")
-inject_product_css()
+# ---------------------------------------------------------------------------
+# Session State
+# ---------------------------------------------------------------------------
+if "last_result" not in st.session_state:
+    st.session_state.last_result = None
+if "live_steps" not in st.session_state:
+    st.session_state.live_steps = []
+if "step_statuses" not in st.session_state:
+    st.session_state.step_statuses = {}
 
-if "latest_run" not in st.session_state:
-    st.session_state.latest_run = None
-    st.session_state.elapsed_sec = 0.0
-    st.session_state.step_statuses = {k: "pending" for k, _ in PIPELINE_STAGES}
+api_ok = fetch_health()
+memory_items = fetch_memory()
 
-api_online = check_backend_health()
-memory_items = fetch_memory_items()
+# ---------------------------------------------------------------------------
+# Top Bar
+# ---------------------------------------------------------------------------
+active_repo_label = "demo_repo · main"
+if st.session_state.last_result:
+    inc = st.session_state.last_result.get("incident", {})
+    if inc.get("github_repo_url"):
+        active_repo_label = inc["github_repo_url"].replace("https://github.com/", "")
+    else:
+        active_repo_label = f"{inc.get('repo_path', './demo_repo')} · {inc.get('branch_name', 'main')}"
 
-# --- Top Application Header ---
-status_pill = (
-    '<span class="pill pill-online">● API Connected</span>'
-    if api_online
-    else '<span class="pill pill-offline">● API Offline</span>'
+api_pill = (
+    '<span class="pill pill-ok"><span class="dot dot-ok"></span>API Connected</span>'
+    if api_ok
+    else '<span class="pill pill-err"><span class="dot dot-err"></span>API Offline</span>'
 )
+
 st.markdown(
     f"""
-    <div class="topbar">
-      <div class="brand-group">
+<div class="nav-shell">
+    <div class="brand-wrap">
         <div class="brand-logo">HC</div>
         <div>
-          <div class="brand-title">HealCI</div>
-          <div class="brand-sub">Autonomous CI/CD Triage, Sandbox Verification &amp; PR Remediation</div>
+            <div class="brand-title">HealCI</div>
+            <div class="brand-sub">Autonomous CI/CD Triage, Sandbox Verification &amp; PR Remediation</div>
         </div>
-      </div>
-      <div class="topbar-right">
-        <span class="pill">repo: <b>demo_repo</b> · main</span>
-        <span class="pill pill-mem">⚡ {len(memory_items)} Learned Fixes</span>
-        {status_pill}
-      </div>
     </div>
-    """,
+    <div class="nav-pills">
+        <span class="pill pill-cyan">repo: {html.escape(active_repo_label)}</span>
+        <span class="pill pill-violet">⚡ {len(memory_items)} Learned Fixes</span>
+        {api_pill}
+    </div>
+</div>
+""",
     unsafe_allow_html=True,
 )
 
-# --- Live Horizontal Pipeline Stepper ---
-stepper_slot = st.empty()
-stepper_slot.markdown(render_pipeline_stepper(st.session_state.step_statuses), unsafe_allow_html=True)
+# Pipeline Stepper Placeholder
+stepper_placeholder = st.empty()
+stepper_placeholder.markdown(render_stepper(st.session_state.step_statuses), unsafe_allow_html=True)
 
-# --- Main Workspace Tabs ---
-tab_triage, tab_logs, tab_memory = st.tabs(
-    ["Triage & Patch Studio", "Sandbox Execution Logs", f"Incident Memory ({len(memory_items)})"]
+# ---------------------------------------------------------------------------
+# Main Tabs
+# ---------------------------------------------------------------------------
+tab_studio, tab_logs, tab_memory = st.tabs(
+    [
+        "Triage & Patch Studio",
+        "Sandbox Execution Logs",
+        f"Incident Memory ({len(memory_items)})",
+    ]
 )
 
-with tab_triage:
-    left_pane, right_pane = st.columns([1, 1.35], gap="large")
+with tab_studio:
+    col_left, col_right = st.columns([0.42, 0.58], gap="large")
 
-    with left_pane:
-        st.markdown("##### Failure Trigger")
-        selected_preset = st.selectbox(
-            "Preset CI Failure",
-            list(PRESET_INCIDENTS.keys()),
-            label_visibility="collapsed",
-        )
-        preset = PRESET_INCIDENTS[selected_preset]
-
-        c_repo, c_branch = st.columns([1.4, 1])
-        repo_path = c_repo.text_input("Repository Path", value=preset["repo_path"])
-        branch_name = c_branch.text_input("Base Branch", value=preset["branch"])
-        auto_open_pr = st.toggle("Auto-open Pull Request (bypass approval gate)", value=False)
-
-        error_log = st.text_area(
-            "CI Stack Trace",
-            value=preset["error_log"],
-            height=230,
-        )
-
-        run_clicked = st.button("Run Autonomous Remediation", type="primary", use_container_width=True)
-
-        if run_clicked:
-            start = time.time()
-            st.session_state.latest_run = None
-            statuses = {k: "pending" for k, _ in PIPELINE_STAGES}
-            statuses["parse_log"] = "running"
-            stepper_slot.markdown(render_pipeline_stepper(statuses), unsafe_allow_html=True)
-
-            live_log = st.empty()
-            stream_lines = []
-
-            try:
-                with requests.post(
-                    f"{API_BASE}/triage/stream",
-                    json={
-                        "repo_path": repo_path,
-                        "error_log": error_log,
-                        "branch_name": branch_name,
-                        "auto_open_pr": auto_open_pr,
-                    },
-                    stream=True,
-                    timeout=TRIAGE_TIMEOUT_SEC,
-                ) as resp:
-                    resp.raise_for_status()
-                    for raw_line in resp.iter_lines(decode_unicode=True):
-                        if not raw_line or not raw_line.startswith("data: "):
-                            continue
-                        event = json.loads(raw_line[len("data: "):])
-
-                        if event["type"] == "step":
-                            step = event["step"]
-                            name = step["step_name"]
-                            is_mem_hit = name == "check_memory" and "Instant memory hit" in step["summary"]
-                            statuses[name] = "memory" if is_mem_hit else step["status"]
-                            if is_mem_hit:
-                                statuses["generate_patch"] = "skipped"
-                                statuses["verify_test"] = "running"
-                            else:
-                                # Highlight next stage as running
-                                stage_keys = [k for k, _ in PIPELINE_STAGES]
-                                if name in stage_keys:
-                                    nxt = stage_keys.index(name) + 1
-                                    if nxt < len(stage_keys) and statuses[stage_keys[nxt]] == "pending":
-                                        statuses[stage_keys[nxt]] = "running"
-
-                            stepper_slot.markdown(render_pipeline_stepper(statuses), unsafe_allow_html=True)
-                            stream_lines.append(f"[{name}] {step['summary']}")
-                            live_log.code("\n".join(stream_lines), language="text")
-
-                        elif event["type"] == "final":
-                            result = event["result"]
-                            st.session_state.latest_run = result
-                            st.session_state.elapsed_sec = round(time.time() - start, 2)
-                            if not result.get("pr_url") and statuses.get("open_pr") == "running":
-                                statuses["open_pr"] = "pending"
-                            st.session_state.step_statuses = statuses
-                            stepper_slot.markdown(render_pipeline_stepper(statuses), unsafe_allow_html=True)
-                            live_log.empty()
-                            st.rerun()
-
-                        elif event["type"] == "error":
-                            if event.get("status") == 503:
-                                st.warning(f"Model temporarily overloaded. Retry shortly.\n\n{event['message']}")
-                            else:
-                                st.error(f"Backend error ({event.get('status', 500)}): {event['message']}")
-
-            except requests.HTTPError as exc:
-                detail = extract_detail(exc.response)
-                if exc.response.status_code == 503:
-                    st.warning(f"AI model temporarily overloaded.\n\n{detail}")
-                else:
-                    st.error(f"Backend returned {exc.response.status_code}: {detail}")
-            except requests.Timeout:
-                st.error(f"Backend timed out after {TRIAGE_TIMEOUT_SEC}s.")
-            except requests.ConnectionError:
-                st.error(f"Cannot connect to {API_BASE}. Make sure uvicorn is running.")
-            except requests.RequestException as exc:
-                st.error(f"Request failed: {exc}")
-
-    with right_pane:
-        run = st.session_state.latest_run
-        if not run:
-            st.markdown(
-                """
-                <div class="surface-card" style="text-align:center; padding: 3.2rem 1.5rem;">
-                  <div class="card-eyebrow">Ready to Diagnose</div>
-                  <div class="card-body" style="color:#94A3B8;">
-                    Select a CI failure scenario on the left and click <b>Run Autonomous Remediation</b>
-                    to stream live triage, sandbox verification, and patch review.
-                  </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-        else:
-            proposal = run.get("proposal") or {}
-            tests_passed = run.get("tests_passed", False)
-            mem_hit = run.get("memory_hit", False)
-            conf_pct = int(proposal.get("confidence", 0) * 100)
-
-            verdict_cls = "kpi-green" if tests_passed else "kpi-red"
-            verdict_txt = "PASSED" if tests_passed else "FAILED"
-            source_cls = "kpi-amber" if mem_hit else ""
-            source_txt = "Memory (0 LLM)" if mem_hit else "Gemini AI"
-
-            st.markdown(
-                f"""
-                <div class="kpi-grid">
-                  <div class="kpi-card">
-                    <div class="kpi-label">Sandbox CI</div>
-                    <div class="kpi-value {verdict_cls}">{verdict_txt}</div>
-                    <div class="kpi-sub">Isolated pytest</div>
-                  </div>
-                  <div class="kpi-card">
-                    <div class="kpi-label">Remediation Time</div>
-                    <div class="kpi-value">{st.session_state.elapsed_sec}s</div>
-                    <div class="kpi-sub">vs ~25m manual</div>
-                  </div>
-                  <div class="kpi-card">
-                    <div class="kpi-label">Resolution Source</div>
-                    <div class="kpi-value {source_cls}" style="font-size:1.02rem;">{source_txt}</div>
-                    <div class="kpi-sub">Confidence {conf_pct}%</div>
-                  </div>
-                  <div class="kpi-card">
-                    <div class="kpi-label">Target File</div>
-                    <div class="kpi-value" style="font-size:1rem; font-family:'JetBrains Mono',monospace;">
-                      {html.escape(proposal.get("target_file", "N/A"))}
-                    </div>
-                    <div class="kpi-sub">Run #{html.escape(run.get("run_id", ""))}</div>
-                  </div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
-
-            if proposal:
-                st.markdown(
-                    f"""
-                    <div class="surface-card">
-                      <div class="card-eyebrow">Root-Cause Analysis</div>
-                      <div class="card-body">{html.escape(proposal.get("root_cause", ""))}</div>
-                    </div>
-                    """,
-                    unsafe_allow_html=True,
-                )
-                st.markdown(
-                    render_github_diff(
-                        proposal.get("unified_diff", ""),
-                        proposal.get("target_file", "patch.py"),
-                    ),
-                    unsafe_allow_html=True,
-                )
-
-            if run.get("pr_url"):
-                st.success(f"Pull Request opened: [{run['pr_url']}]({run['pr_url']})")
-            elif tests_passed:
-                if st.button("Approve Verified Patch & Open Pull Request", type="primary", use_container_width=True):
-                    with st.spinner("Creating branch and opening Pull Request..."):
-                        try:
-                            pr_resp = requests.post(f"{API_BASE}/runs/{run['run_id']}/approve-pr", timeout=60)
-                            pr_resp.raise_for_status()
-                            st.session_state.latest_run = pr_resp.json()
-                            st.session_state.step_statuses["open_pr"] = "passed"
-                            st.rerun()
-                        except requests.HTTPError as exc:
-                            st.error(f"PR creation failed ({exc.response.status_code}): {extract_detail(exc.response)}")
-                        except requests.RequestException as exc:
-                            st.error(f"Could not reach backend: {exc}")
-
-with tab_logs:
-    run = st.session_state.latest_run
-    if not run:
-        st.caption("Run a remediation first to inspect step-by-step trace details and full pytest output.")
-    else:
-        st.markdown("##### Step-by-Step Agent Trace")
-        for step in run.get("steps", []):
-            badge = "PASS" if step["status"] == "passed" else "FAIL"
-            with st.expander(f"[{badge}] {step['step_name']} — {step['summary']}", expanded=False):
-                if step.get("details"):
-                    st.code(step["details"], language="text")
-
-        st.markdown("##### Isolated Sandbox `pytest` Output")
-        st.code(run.get("test_output", "No test output captured."), language="text")
-
-with tab_memory:
-    head_l, head_r = st.columns([4, 1])
-    head_l.markdown("##### Learned Incident Memory")
-    if memory_items and head_r.button("Clear Memory", use_container_width=True):
-        requests.delete(f"{API_BASE}/memory", timeout=5)
-        st.rerun()
-
-    if not memory_items:
+    with col_left:
         st.markdown(
             """
-            <div class="surface-card" style="text-align:center; padding: 2.2rem;">
-              <div class="card-body" style="color:#94A3B8;">
-                No verified fixes stored yet. Once a patch passes sandbox verification, it is saved here
-                for sub-second reuse on repeat failures.
-              </div>
+            <div class="panel-card">
+                <div class="panel-kicker">Source &amp; Trigger</div>
+                <div class="panel-title">Configure CI Failure Input</div>
+                <div class="panel-desc">Run against a live public GitHub repository or test locally with planted billing incidents.</div>
             </div>
             """,
             unsafe_allow_html=True,
         )
+
+        source_mode = st.radio(
+            "Target Mode",
+            ["Live GitHub Repo URL", "Local Demo Repo"],
+            horizontal=True,
+        )
+
+        github_repo_url = None
+        subdir = None
+        repo_path = "./demo_repo"
+
+        if source_mode == "Live GitHub Repo URL":
+            github_repo_url = st.text_input(
+                "GitHub Repository URL",
+                value="https://github.com/25A35A0513/HealCI",
+                placeholder="https://github.com/owner/repo",
+            )
+            c1, c2 = st.columns(2)
+            with c1:
+                branch_name = st.text_input("Base Branch", value="main")
+            with c2:
+                subdir = st.text_input("Subfolder (optional)", value="demo_repo", placeholder="e.g. demo_repo")
+
+            error_log = st.text_area(
+                "CI Stack Trace (leave blank to auto-run pytest live)",
+                value="",
+                height=190,
+                placeholder="Leave blank to clone the repo and capture live pytest failures automatically, or paste a CI log...",
+            )
+        else:
+            preset_name = st.selectbox("Failure Trigger", list(PRESET_INCIDENTS.keys()))
+            preset = PRESET_INCIDENTS[preset_name]
+            c1, c2 = st.columns(2)
+            with c1:
+                repo_path = st.text_input("Repository Path", value=preset["repo_path"])
+            with c2:
+                branch_name = st.text_input("Base Branch", value=preset["branch"])
+            error_log = st.text_area("CI Stack Trace", value=preset["error_log"], height=210)
+
+        auto_open_pr = st.checkbox("Auto-open Pull Request (bypass approval gate)", value=False)
+        run_clicked = st.button("⚡ Run Autonomous Triage", type="primary", use_container_width=True)
+
+    with col_right:
+        trace_placeholder = st.empty()
+        output_placeholder = st.empty()
+
+        if run_clicked:
+            st.session_state.live_steps = []
+            st.session_state.step_statuses = {}
+            st.session_state.last_result = None
+
+            payload = {
+                "repo_path": repo_path,
+                "github_repo_url": github_repo_url.strip() if github_repo_url else None,
+                "subdir": subdir.strip() if subdir else None,
+                "error_log": error_log,
+                "branch_name": branch_name.strip() or "main",
+                "auto_open_pr": auto_open_pr,
+            }
+
+            trace_placeholder.info("⏳ Running autonomous triage (cloning repo / analyzing logs)...")
+
+            try:
+                with requests.post(
+                    f"{API_BASE}/triage/stream",
+                    json=payload,
+                    stream=True,
+                    timeout=TRIAGE_TIMEOUT_SEC,
+                ) as resp:
+                    if resp.status_code != 200:
+                        st.error(f"Backend error ({resp.status_code}): {resp.text}")
+                    else:
+                        current_event = "message"
+                        received_any = False
+                        for raw_line in resp.iter_lines(chunk_size=1, decode_unicode=True):
+                            if not raw_line:
+                                continue
+                            if raw_line.startswith("event:"):
+                                current_event = raw_line.split(":", 1)[1].strip()
+                                continue
+                            if raw_line.startswith("data:"):
+                                data_str = raw_line.split(":", 1)[1].strip()
+                                try:
+                                    data = json.loads(data_str)
+                                except json.JSONDecodeError:
+                                    continue
+
+                                received_any = True
+                                step_obj = data.get("step", data) if isinstance(data, dict) else {}
+                                result_obj = data.get("result", data) if isinstance(data, dict) else {}
+
+                                if current_event == "step" or "step_name" in step_obj:
+                                    st.session_state.live_steps.append(step_obj)
+                                    st.session_state.step_statuses[step_obj["step_name"]] = step_obj.get("status", "passed")
+                                    stepper_placeholder.markdown(
+                                        render_stepper(st.session_state.step_statuses),
+                                        unsafe_allow_html=True,
+                                    )
+                                    trace_placeholder.markdown(
+                                        render_trace_html(st.session_state.live_steps),
+                                        unsafe_allow_html=True,
+                                    )
+                                elif current_event in ("result", "complete", "done") or "run_id" in result_obj:
+                                    st.session_state.last_result = result_obj
+                                elif current_event == "error" or "error" in data or "detail" in data:
+                                    st.error(data.get("detail") or data.get("error") or data.get("message") or str(data))
+                                else:
+                                    st.warning(f"Unhandled event ({current_event}): {data}")
+
+                        if not received_any:
+                            st.warning("Stream closed with 0 events. Check the uvicorn terminal for errors.")
+            except Exception as exc:
+                st.error(f"Connection error: {exc}")
+
+        # Render current trace & final result
+        trace_placeholder.markdown(render_trace_html(st.session_state.live_steps), unsafe_allow_html=True)
+
+        result = st.session_state.last_result
+        if result:
+            proposal = result.get("proposal")
+            tests_passed = result.get("tests_passed", False)
+            memory_hit = result.get("memory_hit", False)
+            pr_url = result.get("pr_url")
+
+            with output_placeholder.container():
+                confidence_str = f"{int(proposal['confidence'] * 100)}%" if proposal else "—"
+                verify_str = "PASSED" if tests_passed else "FAILED"
+                source_str = "MEMORY HIT" if memory_hit else "GEMINI PATCH"
+
+                st.markdown(
+                    f"""
+                    <div class="kpi-grid">
+                        <div class="kpi-card">
+                            <div class="kpi-label">Verification</div>
+                            <div class="kpi-val">{verify_str}</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Confidence</div>
+                            <div class="kpi-val">{confidence_str}</div>
+                        </div>
+                        <div class="kpi-card">
+                            <div class="kpi-label">Resolution Mode</div>
+                            <div class="kpi-val">{source_str}</div>
+                        </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+                if proposal:
+                    st.markdown(
+                        f"""
+                        <div class="panel-card">
+                            <div class="panel-kicker">Root Cause · {html.escape(proposal.get('target_file', ''))}</div>
+                            <div class="panel-title">Verified Patch Proposal</div>
+                            <div class="panel-desc">{html.escape(proposal.get('root_cause', ''))}</div>
+                        </div>
+                        """,
+                        unsafe_allow_html=True,
+                    )
+                    st.markdown(render_diff_html(proposal.get("unified_diff", "")), unsafe_allow_html=True)
+
+                    if pr_url:
+                        st.success(f"Pull Request Opened: {pr_url}")
+                    elif tests_passed:
+                        st.write("")
+                        if st.button("🚀 Approve & Open GitHub Pull Request", type="primary"):
+                            try:
+                                pr_resp = requests.post(
+                                    f"{API_BASE}/runs/{result['run_id']}/approve-pr",
+                                    timeout=30,
+                                )
+                                if pr_resp.status_code == 200:
+                                    pr_data = pr_resp.json()
+                                    st.session_state.last_result["pr_url"] = pr_data.get("pr_url")
+                                    st.success(f"Pull Request Opened: {pr_data.get('pr_url')}")
+                                else:
+                                    st.error(f"PR Error ({pr_resp.status_code}): {pr_resp.text}")
+                            except Exception as exc:
+                                st.error(f"Failed to open PR: {exc}")
+
+with tab_logs:
+    result = st.session_state.last_result
+    if result and result.get("test_output"):
+        st.markdown(
+            """
+            <div class="panel-card">
+                <div class="panel-kicker">Isolated Sandbox</div>
+                <div class="panel-title">Pytest Verification Output</div>
+                <div class="panel-desc">Executed inside an ephemeral temporary directory with strict path-traversal guards.</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+        st.code(result["test_output"], language="bash")
+    else:
+        st.info("Run a triage job to inspect isolated sandbox test output.")
+
+with tab_memory:
+    col_m1, col_m2 = st.columns([0.8, 0.2])
+    with col_m1:
+        st.markdown(
+            """
+            <div class="panel-card">
+                <div class="panel-kicker">SQLite Incident Memory</div>
+                <div class="panel-title">Learned Fixes &amp; Zero-LLM Replay Cache</div>
+                <div class="panel-desc">Verified patches are indexed by error signature for instant sub-second replay on recurring CI failures.</div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    with col_m2:
+        if st.button("🗑 Clear Memory", use_container_width=True):
+            try:
+                requests.delete(f"{API_BASE}/memory", timeout=5)
+                st.rerun()
+            except Exception as exc:
+                st.error(f"Failed to clear memory: {exc}")
+
+    if not memory_items:
+        st.info("No learned incidents stored yet. Run a successful triage to populate memory.")
     else:
         for item in memory_items:
-            st.markdown(
-                f"""
-                <div class="mem-row">
-                  <div>
-                    <div class="mem-title">{html.escape(item['error_signature'])}</div>
-                    <div class="mem-cause">
-                      <b>{html.escape(item['target_file'])}</b> · {html.escape(item['root_cause'])}
-                    </div>
-                  </div>
-                  <div class="mem-badge">Reused {item['times_reused']}×</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+            title = f"{item.get('error_type', 'Incident')} · {item.get('target_file', 'unknown')}"
+            with st.expander(title):
+                st.write(item.get("root_cause", ""))
+                if item.get("unified_diff"):
+                    st.markdown(render_diff_html(item["unified_diff"]), unsafe_allow_html=True)

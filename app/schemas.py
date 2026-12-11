@@ -1,16 +1,19 @@
-from pydantic import BaseModel, Field
 from typing import List, Literal, Optional
+from pydantic import BaseModel, Field
 
 
 class IncidentInput(BaseModel):
-    repo_path: str
-    error_log: str
+    repo_path: str = "./demo_repo"
+    github_repo_url: Optional[str] = None
+    subdir: Optional[str] = None
+    error_log: str = ""
     branch_name: str = "main"
     auto_open_pr: bool = False
 
 
 class AgentStep(BaseModel):
     step_name: Literal[
+        "clone_repo",
         "parse_log",
         "locate_code",
         "check_memory",

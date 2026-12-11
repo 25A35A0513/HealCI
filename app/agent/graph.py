@@ -65,6 +65,13 @@ def _parse_decision(response) -> LLMPatchDecision:
     return LLMPatchDecision.model_validate_json(cleaned)
 
 
+def _is_transient_network_error(exc: Exception) -> bool:
+    name = type(exc).__name__
+    return isinstance(
+        exc, (TimeoutError, OSError, httpx.TimeoutException, httpx.TransportError)
+    ) or any(tok in name for tok in ("Timeout", "Transport", "Connect", "Network", "Protocol"))
+
+
 def _generate_with_resilience(
     client,
     models: List[str],
@@ -91,17 +98,17 @@ def _generate_with_resilience(
                     last_error = exc
                     continue
                 raise
-            except (httpx.TimeoutException, httpx.TransportError) as exc:
-                last_error = exc
-                continue
+            except Exception as exc:
+                if _is_transient_network_error(exc):
+                    last_error = exc
+                    continue
+                raise
         if rnd < rounds - 1:
             time.sleep(min(base_delay * 2**rnd, 30) + random.random())
 
     raise LLMUnavailableError(
         "All Gemini models are currently overloaded or unreachable. Please retry in a minute."
     ) from last_error
-
-
 def _normalize_target_file(raw: str, repo_name: str) -> str:
     """Clean up a path returned by the LLM (backslashes, ./ prefix, repo-folder prefix)."""
     target = raw.strip().replace("\\", "/")
@@ -140,7 +147,7 @@ def build_triage_graph(
 
     client = genai.Client(
         api_key=api_key,
-        http_options=types.HttpOptions(timeout=60_000),
+        http_options=types.HttpOptions(timeout=90_000),
     )
 
     def parse_log_node(state: AgentState) -> dict:
