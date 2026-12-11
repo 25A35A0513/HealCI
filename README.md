@@ -218,7 +218,7 @@ Run any scenario once to watch Gemini diagnose and verify the patch in real time
 
 * Slack / PR comment approvals and multi-language test runners (Node, Go, Java)
 
-## Team & Hackathon
+## Team
 
 * **Agent Core:** Traceback parser, LangGraph state machine, Gemini structured outputs & Incident Memory
 
