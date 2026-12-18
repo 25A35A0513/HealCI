@@ -103,17 +103,40 @@ html, body, [class*="css"], .stApp {
     color: var(--ink) !important;
 }
 .stApp { background: var(--paper) !important; }
-header[data-testid="stHeader"] { background: transparent !important; pointer-events: none; }
-header[data-testid="stHeader"] button,
-[data-testid="collapsedControl"],
-[data-testid="stExpandSidebarButton"] {
-    pointer-events: auto !important;
-    color: var(--ink) !important;
-    background: var(--surface) !important;
-    border: 1px solid var(--line-2) !important;
-    border-radius: 8px !important;
+header[data-testid="stHeader"],
+[data-testid="stToolbar"] {
+    background: transparent !important;
+    pointer-events: none !important;
+    z-index: 999999 !important;
 }
-[data-testid="stToolbar"], [data-testid="stDecoration"], #MainMenu, footer { display: none !important; }
+[data-testid="stSidebarCollapsedControl"],
+[data-testid="collapsedControl"],
+[data-testid="stExpandSidebarButton"],
+header[data-testid="stHeader"] button[aria-label*="sidebar" i] {
+    display: inline-flex !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    background: #FFFFFF !important;
+    border: 1px solid #C8D2CE !important;
+    border-radius: 8px !important;
+    color: #15211D !important;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08) !important;
+}
+[data-testid="stSidebarCollapsedControl"] *,
+[data-testid="collapsedControl"] *,
+[data-testid="stExpandSidebarButton"] *,
+header[data-testid="stHeader"] button[aria-label*="sidebar" i] * {
+    color: #15211D !important;
+    fill: #15211D !important;
+    stroke: #15211D !important;
+}
+[data-testid="stDeployButton"],
+[data-testid="stMainMenu"],
+[data-testid="stDecoration"],
+#MainMenu,
+footer {
+    display: none !important;
+}
 .block-container { max-width: 1240px !important; padding: 0 2.5rem 4rem !important; }
 
 p, li, label, span, div[data-testid="stMarkdownContainer"] p { color: var(--ink); }
@@ -206,8 +229,6 @@ button[role="tab"][aria-selected="true"] * { color: var(--ink) !important; }
 div[data-baseweb="tab-highlight"] { background: var(--heal) !important; height: 2px !important; }
 div[data-baseweb="tab-border"] { display: none !important; }
 div[data-testid="stTabs"] [data-baseweb="tab-panel"] { padding-top: 1.6rem; }
-.wordmark { display: flex; align-items: center; gap: 0.75rem; font-size: 1.45rem; font-weight: 800; letter-spacing: -0.03em; }
-.wm-mark { width: 34px; height: 34px; border-radius: 9px; background: var(--heal); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(14, 124, 102, 0.25); }
 /* ---------- Expanders & alerts ---------- */
 div[data-testid="stExpander"] { background: var(--surface) !important; border: 1px solid var(--line) !important; border-radius: 8px !important; margin-bottom: 0.5rem; }
 div[data-testid="stExpander"] summary, div[data-testid="stExpander"] summary * { color: var(--ink) !important; font-weight: 600; font-size: 0.92rem; }
@@ -228,13 +249,86 @@ div[data-testid="stAlert"] code {
 div[data-testid="stAlert"] a {
     text-decoration: underline !important;
 }
-div[data-testid="stDialog"] p { color: var(--ink) !important; }
+div[data-testid="stDialog"] p, div[data-testid="stDialog"] h2 { color: #FFFFFF !important; }
+/* ---------- Top-right slide-in PR toast ---------- */
+@keyframes slideInRight {
+    from { opacity: 0; transform: translateX(36px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+.pr-toast {
+    position: fixed;
+    top: 18px;
+    right: 22px;
+    z-index: 9999999;
+    width: 340px;
+    max-width: calc(100vw - 32px);
+    background: #15211D;
+    color: #FFFFFF !important;
+    border: 1px solid #0E7C66;
+    border-left: 4px solid #0E7C66;
+    border-radius: 10px;
+    padding: 0.9rem 1rem;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.28);
+    animation: slideInRight 0.28s ease-out forwards;
+}
+.pr-toast * { color: #FFFFFF !important; }
+.pr-toast:not([open]) { display: none !important; }
+.pr-toast > summary.pr-toast-close {
+    list-style: none;
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1;
+    padding: 4px 6px;
+    border-radius: 5px;
+    opacity: 0.75;
+}
+.pr-toast > summary.pr-toast-close::-webkit-details-marker { display: none; }
+.pr-toast > summary.pr-toast-close:hover {
+    opacity: 1;
+    background: rgba(255, 255, 255, 0.12);
+}
+.pr-toast-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+.pr-toast-msg {
+    font-size: 0.82rem;
+    opacity: 0.9;
+    margin-bottom: 0.5rem;
+}
+.pr-toast-url {
+    display: block;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    background: rgba(255, 255, 255, 0.08);
+    padding: 0.35rem 0.5rem;
+    border-radius: 6px;
+    margin-bottom: 0.65rem;
+    word-break: break-all;
+    text-decoration: none !important;
+}
+.pr-toast-btn {
+    display: inline-block;
+    background: #0E7C66;
+    color: #FFFFFF !important;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.42rem 0.85rem;
+    border-radius: 6px;
+    text-decoration: none !important;
+}
+.pr-toast-btn:hover { background: #0A6553; }
 
 /* ---------- Top bar ---------- */
 .topbar { display: flex; align-items: center; justify-content: space-between; height: 64px; border-bottom: 1px solid var(--line); }
 .stApp:has(section[data-testid="stSidebar"][aria-expanded="false"]) .topbar { padding-left: 2.8rem; }
-.wordmark { display: flex; align-items: center; gap: 0.6rem; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.02em; }
-.wm-mark { width: 24px; height: 24px; border-radius: 7px; background: var(--heal); display: flex; align-items: center; justify-content: center; }
+.wordmark { display: flex; align-items: center; gap: 0.75rem; font-size: 1.45rem; font-weight: 800; letter-spacing: -0.03em; }
+.wm-mark { width: 34px; height: 34px; border-radius: 9px; background: var(--heal); display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 12px rgba(14, 124, 102, 0.25); }
 .api { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; color: var(--ink-2); }
 .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); }
 .dot.ok { background: var(--heal); } .dot.err { background: var(--err); }
@@ -242,7 +336,7 @@ div[data-testid="stDialog"] p { color: var(--ink) !important; }
 /* ---------- Page head ---------- */
 .pagehead { padding: 2.6rem 0 2rem; }
 .title { font-size: 2.9rem; font-weight: 650; letter-spacing: -0.035em; line-height: 1.04; font-variation-settings: "wdth" 88; }
-.lede { margin-top: 0.9rem; max-width: 58ch; font-size: 1.05rem; line-height: 1.55; color: var(--ink-2) !important; }
+.lede { margin-top: 0.9rem; max-width: 100%; font-size: 1.05rem; line-height: 1.55; color: var(--ink-2) !important; }
 .facts-line { display: flex; flex-wrap: wrap; gap: 0.4rem 2.2rem; margin-top: 1.3rem; font-size: 0.88rem; }
 .facts-line .k { color: var(--ink-3); margin-right: 0.45rem; }
 .facts-line .v { font-weight: 600; }
@@ -343,11 +437,23 @@ def compact(s: str) -> str:
     """Strip indentation/newlines so Markdown never mistakes HTML for a code block."""
     return "".join(line.strip() for line in s.splitlines())
 
-@st.dialog("Pull Request Opened")
+
 def show_pr_success_popup(pr_url: str):
-    st.markdown("Your pull request is successful, merge in GitHub.")
-    st.code(pr_url, language=None)
-    st.link_button("Merge in GitHub →", pr_url, type="primary", use_container_width=True)
+    safe_url = html.escape(pr_url, quote=True)
+    st.markdown(
+        compact(
+            f"""
+            <details open class="pr-toast">
+                <summary class="pr-toast-close" title="Close">✕</summary>
+                <div class="pr-toast-title">✓ Pull Request Opened</div>
+                <div class="pr-toast-msg">Your pull request is successful, merge in GitHub.</div>
+                <a class="pr-toast-url" href="{safe_url}" target="_blank" rel="noopener">{safe_url}</a>
+                <a class="pr-toast-btn" href="{safe_url}" target="_blank" rel="noopener">Merge in GitHub →</a>
+            </details>
+            """
+        ),
+        unsafe_allow_html=True,
+    )
 
 def fetch_health() -> bool:
     try:
@@ -570,6 +676,8 @@ if "live_steps" not in st.session_state:
     st.session_state.live_steps = []
 if "step_statuses" not in st.session_state:
     st.session_state.step_statuses = {}
+if "popup_shown_pr" not in st.session_state:
+    st.session_state.popup_shown_pr = None
 
 api_ok = fetch_health()
 memory_items = fetch_memory()
@@ -761,6 +869,9 @@ with tab_run:
 
                     if pr_url:
                         st.success(f"Pull request opened: {pr_url}")
+                        if st.session_state.popup_shown_pr != pr_url:
+                            st.session_state.popup_shown_pr = pr_url
+                            show_pr_success_popup(pr_url)
                     elif tests_passed:
                         if st.button("Open pull request", type="primary"):
                             try:
@@ -777,6 +888,7 @@ with tab_run:
                                         st.session_state.live_steps = pr_data["steps"]
                                     st.success(f"Pull request opened: {new_pr_url}")
                                     if new_pr_url:
+                                        st.session_state.popup_shown_pr = new_pr_url
                                         show_pr_success_popup(new_pr_url)
                                 else:
                                     st.error(f"Could not open the pull request ({pr_resp.status_code}): {pr_resp.text}")

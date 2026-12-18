@@ -2,6 +2,8 @@
 
 **HealCI** is an autonomous CI/CD failure triage and remediation agent. When a build or test suite fails, HealCI parses the stack traceback, loads only the implicated repository files, checks episodic SQLite memory for known fixes, generates a deterministic patch using Google Gemini structured outputs, verifies the fix inside an isolated `pytest` sandbox, and queues a GitHub Pull Request behind a **Human-in-the-Loop approval gate**.
 
+![HealCI](C:\Users\Naga Venkatesh\OneDrive\Pictures\Screenshots\HealCI.png)
+
 ## Why HealCI?
 
 * **Manual triage is slow:** Routine CI breakages typically cost developers 20–30 minutes of context switching and log digging.
